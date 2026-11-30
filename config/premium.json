@@ -7,7 +7,7 @@
     "clientes": true,
     "ventas": true,
     "reportes": true,
-    "descuentos": false,
-    "exportacion": false
+    "descuentos": true,
+    "exportacion": true
   }
 }

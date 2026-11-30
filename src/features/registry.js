@@ -6,4 +6,6 @@ module.exports = {
   clientes: require('../modules/customers'),
   ventas: require('../modules/sales'),
   reportes: require('../modules/reports'),
+  descuentos: require('../modules/discounts'),
+  exportacion: require('../modules/export'),
 };
