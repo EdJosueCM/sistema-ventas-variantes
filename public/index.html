@@ -4,67 +4,194 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sistema de Ventas</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f2338'/%3E%3Cpath d='M9 10l7 13 7-13' fill='none' stroke='%23ffd43b' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <style>
-    :root { --bg: #f4f6fa; --card: #fff; --text: #1d2433; --muted: #5b6475; --accent: #1f4e79; --border: #d8dde6; }
+    :root {
+      --ink: #0f2338;
+      --navy: #1f4e79;
+      --navy-dark: #163a5b;
+      --canvas: #edf1f5;
+      --surface: #ffffff;
+      --line: #d3dbe5;
+      --line-soft: #e5eaf0;
+      --text: #15212e;
+      --muted: #536274;
+      --offer: #ffd43b;
+      --offer-ink: #3b2c00;
+      --ok: #2b7a3d;
+      --error: #b42318;
+      --focus: #6aa5df;
+      --font-ui: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      --font-num: "Bahnschrift", "DIN Alternate", "Barlow", "Segoe UI", system-ui, sans-serif;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
-    header { background: var(--accent); color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-    header h1 { margin: 0; font-size: 1.3rem; }
-    main { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; gap: 16px; }
-    section { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
-    h2 { margin-top: 0; font-size: 1.05rem; }
-    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
-    input, select, button { font: inherit; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; }
-    button { background: var(--accent); color: #fff; border: none; cursor: pointer; }
-    form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .badge { display: inline-block; background: #e3ecf7; color: var(--accent); border-radius: 999px; padding: 2px 10px; margin: 2px; font-size: .8rem; }
-    .muted { color: var(--muted); }
+    body { margin: 0; background: var(--canvas); color: var(--text); font: 15px/1.5 var(--font-ui); }
+    h1, h2, h3 { margin: 0; font-family: var(--font-num); font-weight: 600; }
+    h2 { font-size: 19px; line-height: 1.25; }
+    h3 { font-size: 15px; line-height: 1.3; }
     .hidden { display: none !important; }
-    .error { color: #b42318; }
+    .muted { color: var(--muted); }
+
+    /* Encabezado: nombre de la variante y sus características habilitadas */
+    .topbar { background: var(--ink); color: #fff; }
+    .topbar-inner { max-width: 1140px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+    #title { font-size: 25px; line-height: 1.1; letter-spacing: .01em; }
+    #features { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge { font-size: 12.5px; line-height: 1; padding: 6px 10px; border: 1px solid rgba(255, 255, 255, .3); border-radius: 999px; color: #d9e4ef; }
+
+    main { max-width: 1140px; margin: 0 auto; padding: 24px; }
+
+    /* Controles */
+    input, select, button { font: inherit; }
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field > span { font-size: 13px; color: var(--muted); }
+    input, select { height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--text); }
+    button { height: 40px; padding: 0 18px; border: 0; border-radius: 6px; background: var(--navy); color: #fff; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    button:hover { background: var(--navy-dark); }
+    button.secondary { background: #fff; color: var(--navy); border: 1px solid var(--navy); }
+    button.secondary:hover { background: #eef3f8; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+    /* Superficies de trabajo */
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+    .panel > h2 { margin-bottom: 14px; }
+
+    /* Inicio de sesión */
+    .login { max-width: 380px; margin: 40px auto; }
+    .login p { margin: 4px 0 18px; }
+    .stack { display: grid; gap: 14px; }
+    .error { margin: 0; color: var(--error); }
+    .error:empty { display: none; }
+
+    /* Aplicación */
+    #app { display: grid; gap: 20px; }
+    #optional-sections:empty { display: none; }
+    .register-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+    .register-form .field { flex: 1 1 170px; }
+    .register-form .field.qty { flex: 0 0 96px; }
+    #extra-sale-fields { display: contents; }
+    .sale-msg { margin: 12px 0 0; font-size: 14px; }
+    .sale-msg:empty { display: none; }
+    .sale-msg.ok { color: var(--ok); }
+    .sale-msg.ok::before { content: "\2713\00a0"; font-weight: 700; }
+    .sale-msg.error { color: var(--error); }
+
+    .columns { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+
+    /* Tablas */
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { padding: 0 10px 8px; border-bottom: 1px solid var(--line); text-align: left; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    td { padding: 10px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: 0; }
+    th.num, td.num { text-align: right; white-space: nowrap; }
+    .num, .kpi-value, .bar-value { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+    td.empty { padding: 28px 10px; text-align: center; color: var(--muted); }
+
+    /* Libro de ventas: un descuento se ve como etiqueta de oferta, con el precio original tachado */
+    .ledger td:first-child { color: var(--muted); }
+    .was { margin-right: 8px; color: var(--muted); text-decoration: line-through; }
+    .offer { display: inline-block; margin-left: 8px; padding: 3px 7px; border-radius: 3px; background: var(--offer); color: var(--offer-ink); font: 600 12px/1.2 var(--font-num); vertical-align: 1px; }
+    @keyframes fresh { from { background: #fff3bf; } to { background: transparent; } }
+    tr.fresh td { animation: fresh 1.6s ease-out; }
+
+    /* Datos de consulta: sin tarjeta, directamente sobre el fondo */
+    .reference { display: grid; gap: 24px; }
+    .reference h2 { margin-bottom: 6px; }
+    .reference td { border-bottom-color: var(--line); }
+    .products th:nth-child(n+2), .products td:nth-child(n+2) { text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+    .customers .email { display: block; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+
+    /* Reportes de la variante Premium (los dibuja premium.js) */
+    .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 18px; border: 1px solid var(--line-soft); border-radius: 8px; }
+    .kpi { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; }
+    .kpi + .kpi { border-left: 1px solid var(--line-soft); }
+    .kpi-label { font-size: 13px; color: var(--muted); }
+    .kpi-value { font-size: 30px; font-weight: 600; line-height: 1.15; }
+    .bars { display: grid; gap: 10px; max-width: 560px; margin: 10px 0 0; padding: 0; list-style: none; }
+    .bars li { display: grid; grid-template-columns: 110px minmax(0, 1fr) 40px; align-items: center; gap: 12px; font-size: 14px; }
+    .bar { display: block; min-width: 4px; height: 12px; border-radius: 0 4px 4px 0; background: var(--navy); }
+    .bar-value { text-align: right; }
+    .bars .empty { display: block; color: var(--muted); }
+
+    @media (max-width: 900px) {
+      .columns { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      main { padding: 16px; }
+      .kpis { grid-template-columns: 1fr; }
+      .kpi + .kpi { border-left: 0; border-top: 1px solid var(--line-soft); }
+      .ledger { overflow-x: auto; }
+      .ledger th:nth-child(2), .ledger td:nth-child(2), .ledger th:nth-child(5), .ledger td:nth-child(5) { display: none; }
+      .ledger td.num { white-space: normal; }
+      .ledger .was { display: block; margin: 0; font-size: 13px; }
+      .ledger .offer { margin: 4px 0 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      tr.fresh td { animation: none; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <h1 id="title">Sistema de Ventas</h1>
-    <div id="features"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1 id="title">Sistema de Ventas</h1>
+      <div id="features" aria-label="Características habilitadas"></div>
+    </div>
   </header>
+
   <main>
-    <section id="login-section">
-      <h2>Inicio de sesión</h2>
-      <form id="login-form">
-        <input name="username" placeholder="Usuario" value="admin" required>
-        <input name="password" type="password" placeholder="Contraseña" value="admin123" required>
+    <section id="login-section" class="panel login">
+      <h2>Iniciar sesión</h2>
+      <p class="muted">Ingresa para registrar y consultar ventas.</p>
+      <form id="login-form" class="stack">
+        <label class="field"><span>Usuario</span><input name="username" value="admin" autocomplete="username" required></label>
+        <label class="field"><span>Contraseña</span><input name="password" type="password" value="admin123" autocomplete="current-password" required></label>
         <button>Ingresar</button>
-        <span id="login-error" class="error"></span>
+        <p id="login-error" class="error" role="alert"></p>
       </form>
     </section>
 
-    <div id="app" class="hidden" style="display:grid; gap:16px">
-      <section>
-        <h2>Productos</h2>
-        <table><thead><tr><th>ID</th><th>Producto</th><th>Precio</th><th>Stock</th></tr></thead><tbody id="products"></tbody></table>
-      </section>
-      <section>
-        <h2>Clientes</h2>
-        <table><thead><tr><th>ID</th><th>Nombre</th><th>Correo</th></tr></thead><tbody id="customers"></tbody></table>
-      </section>
-      <section>
-        <h2>Registrar venta</h2>
-        <form id="sale-form">
-          <select name="customerId" id="sale-customer"></select>
-          <select name="productId" id="sale-product"></select>
-          <input name="quantity" type="number" min="1" value="1" style="width:80px">
+    <div id="app" class="hidden">
+      <section class="panel">
+        <h2>Nueva venta</h2>
+        <form id="sale-form" class="register-form">
+          <label class="field"><span>Cliente</span><select name="customerId" id="sale-customer"></select></label>
+          <label class="field"><span>Producto</span><select name="productId" id="sale-product"></select></label>
+          <label class="field qty"><span>Cantidad</span><input name="quantity" type="number" min="1" value="1"></label>
           <span id="extra-sale-fields"></span>
-          <button>Vender</button>
-          <span id="sale-msg" class="muted"></span>
+          <button>Registrar venta</button>
         </form>
+        <p id="sale-msg" class="sale-msg" role="status" aria-live="polite"></p>
       </section>
-      <section>
-        <h2>Ventas</h2>
-        <table><thead><tr><th>ID</th><th>Cliente</th><th>Subtotal</th><th>Total</th><th>Vendedor</th></tr></thead><tbody id="sales"></tbody></table>
-      </section>
-      <div id="optional-sections" style="display:grid; gap:16px"></div>
+
+      <div id="optional-sections"></div>
+
+      <div class="columns">
+        <section class="panel ledger">
+          <h2>Ventas</h2>
+          <table>
+            <thead><tr><th>N.º</th><th>Hora</th><th>Cliente</th><th>Productos</th><th>Vendedor</th><th class="num">Total</th></tr></thead>
+            <tbody id="sales"></tbody>
+          </table>
+        </section>
+
+        <aside class="reference">
+          <section>
+            <h2>Productos</h2>
+            <table class="products">
+              <thead><tr><th>Producto</th><th>Precio</th><th>Stock</th></tr></thead>
+              <tbody id="products"></tbody>
+            </table>
+          </section>
+          <section>
+            <h2>Clientes</h2>
+            <table class="customers">
+              <tbody id="customers"></tbody>
+            </table>
+          </section>
+        </aside>
+      </div>
     </div>
   </main>
 
@@ -82,15 +209,34 @@
     }
 
     const money = (n) => `$${n.toFixed(2)}`;
+    // Escapa el texto que llega de la API antes de insertarlo como HTML.
+    const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     const rows = (items, cols) => items.map((i) => `<tr>${cols.map((c) => `<td>${c(i)}</td>`).join('')}</tr>`).join('');
+    const time = (iso) => new Date(iso).toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+
+    // El total muestra los ajustes que traiga la venta; en la variante básica nunca los hay.
+    function saleTotal(sale) {
+      const tags = (sale.adjustments || [])
+        .map((a) => `<span class="offer" title="Descuento aplicado: ${esc(a.code)}">−${esc(a.percent)}% ${esc(a.code)}</span>`)
+        .join('');
+      return tags ? `<span class="was">${money(sale.subtotal)}</span><strong>${money(sale.total)}</strong>${tags}` : `<strong>${money(sale.total)}</strong>`;
+    }
+
+    function saleRow(names) {
+      return (s) => `<tr data-id="${esc(s.id)}"><td>${esc(s.id)}</td><td>${time(s.date)}</td><td>${esc(names[s.customerId] || s.customerId)}</td>`
+        + `<td>${s.items.map((i) => `${esc(i.name)} × ${esc(i.quantity)}`).join(', ')}</td><td>${esc(s.seller)}</td><td class="num">${saleTotal(s)}</td></tr>`;
+    }
 
     async function refresh() {
       const [products, customers, sales] = await Promise.all([api('/api/products'), api('/api/customers'), api('/api/sales')]);
-      document.getElementById('products').innerHTML = rows(products, [(p) => p.id, (p) => p.name, (p) => money(p.price), (p) => p.stock]);
-      document.getElementById('customers').innerHTML = rows(customers, [(c) => c.id, (c) => c.name, (c) => c.email]);
-      document.getElementById('sales').innerHTML = rows(sales, [(s) => s.id, (s) => s.customerId, (s) => money(s.subtotal), (s) => money(s.total), (s) => s.seller]);
-      document.getElementById('sale-customer').innerHTML = customers.map((c) => `<option value="${c.id}">${c.name}</option>`).join('');
-      document.getElementById('sale-product').innerHTML = products.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
+      const names = Object.fromEntries(customers.map((c) => [c.id, c.name]));
+      document.getElementById('products').innerHTML = rows(products, [(p) => esc(p.name), (p) => money(p.price), (p) => esc(p.stock)]);
+      document.getElementById('customers').innerHTML = rows(customers, [(c) => `${esc(c.name)}<span class="email">${esc(c.email)}</span>`]);
+      document.getElementById('sales').innerHTML = sales.length
+        ? sales.slice().reverse().map(saleRow(names)).join('')
+        : '<tr><td colspan="6" class="empty">Todavía no hay ventas. Registra la primera con el formulario de arriba.</td></tr>';
+      document.getElementById('sale-customer').innerHTML = customers.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+      document.getElementById('sale-product').innerHTML = products.map((p) => `<option value="${esc(p.id)}">${esc(p.name)} (${money(p.price)})</option>`).join('');
       document.dispatchEvent(new CustomEvent('data-refreshed'));
     }
 
@@ -109,14 +255,19 @@
 
     document.getElementById('sale-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const msg = document.getElementById('sale-msg');
       const data = Object.fromEntries(new FormData(e.target));
       const body = { ...data, customerId: Number(data.customerId), items: [{ productId: Number(data.productId), quantity: Number(data.quantity) }] };
       try {
         const sale = await api('/api/sales', { method: 'POST', body: JSON.stringify(body) });
-        document.getElementById('sale-msg').textContent = `Venta #${sale.id} registrada: ${money(sale.total)}`;
+        msg.className = 'sale-msg ok';
+        msg.textContent = `Venta #${sale.id} registrada: ${money(sale.total)}`;
         await refresh();
+        const row = document.querySelector(`#sales tr[data-id="${sale.id}"]`);
+        if (row) row.classList.add('fresh');
       } catch (err) {
-        document.getElementById('sale-msg').textContent = err.message;
+        msg.className = 'sale-msg error';
+        msg.textContent = err.message;
       }
     });
 
@@ -124,7 +275,7 @@
       state.config = config;
       document.title = config.displayName;
       document.getElementById('title').textContent = config.displayName;
-      document.getElementById('features').innerHTML = config.features.map((f) => `<span class="badge">${f}</span>`).join('');
+      document.getElementById('features').innerHTML = config.features.map((f) => `<span class="badge">${esc(f)}</span>`).join('');
     });
   </script>
   <script src="premium.js"></script>
