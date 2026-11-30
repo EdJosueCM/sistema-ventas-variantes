@@ -82,15 +82,17 @@
     }
 
     const money = (n) => `$${n.toFixed(2)}`;
-    const rows = (items, cols) => items.map((i) => `<tr>${cols.map((c) => `<td>${c(i)}</td>`).join('')}</tr>`).join('');
+    // Escapa el texto que llega de la API antes de insertarlo como HTML.
+    const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const rows = (items, cols) => items.map((i) => `<tr>${cols.map((c) => `<td>${esc(c(i))}</td>`).join('')}</tr>`).join('');
 
     async function refresh() {
       const [products, customers, sales] = await Promise.all([api('/api/products'), api('/api/customers'), api('/api/sales')]);
       document.getElementById('products').innerHTML = rows(products, [(p) => p.id, (p) => p.name, (p) => money(p.price), (p) => p.stock]);
       document.getElementById('customers').innerHTML = rows(customers, [(c) => c.id, (c) => c.name, (c) => c.email]);
       document.getElementById('sales').innerHTML = rows(sales, [(s) => s.id, (s) => s.customerId, (s) => money(s.subtotal), (s) => money(s.total), (s) => s.seller]);
-      document.getElementById('sale-customer').innerHTML = customers.map((c) => `<option value="${c.id}">${c.name}</option>`).join('');
-      document.getElementById('sale-product').innerHTML = products.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
+      document.getElementById('sale-customer').innerHTML = customers.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+      document.getElementById('sale-product').innerHTML = products.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
       document.dispatchEvent(new CustomEvent('data-refreshed'));
     }
 
@@ -124,7 +126,7 @@
       state.config = config;
       document.title = config.displayName;
       document.getElementById('title').textContent = config.displayName;
-      document.getElementById('features').innerHTML = config.features.map((f) => `<span class="badge">${f}</span>`).join('');
+      document.getElementById('features').innerHTML = config.features.map((f) => `<span class="badge">${esc(f)}</span>`).join('');
     });
   </script>
   <script src="premium.js"></script>

@@ -13,7 +13,7 @@
   async function renderReports() {
     if (!has('reportes')) return;
     const r = await api('/api/reports/summary');
-    const top = r.topProducts.map((p) => `<li>${p.name}: ${p.quantity} u.</li>`).join('') || '<li class="muted">Sin ventas</li>';
+    const top = r.topProducts.map((p) => `<li>${esc(p.name)}: ${esc(p.quantity)} u.</li>`).join('') || '<li class="muted">Sin ventas</li>';
     const exportLink = has('exportacion')
       ? '<p><button id="export-btn" type="button">Exportar ventas a CSV</button></p>'
       : '';
