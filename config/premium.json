@@ -1,0 +1,13 @@
+{
+  "variant": "premium",
+  "displayName": "Ventas Premium",
+  "features": {
+    "login": true,
+    "productos": true,
+    "clientes": true,
+    "ventas": true,
+    "reportes": true,
+    "descuentos": false,
+    "exportacion": false
+  }
+}
