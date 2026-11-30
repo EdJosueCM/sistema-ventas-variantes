@@ -49,3 +49,50 @@ jobs:
         with:
           name: sistema-ventas-${{ github.sha }}
           path: dist/
+
+  deploy:
+    name: Despliegue ${{ matrix.variant }}
+    needs: build-test          # solo corre si construcción y pruebas fueron exitosas
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: basica
+            hook: RENDER_DEPLOY_HOOK_BASICA
+            url: RENDER_URL_BASICA
+          - variant: premium
+            hook: RENDER_DEPLOY_HOOK_PREMIUM
+            url: RENDER_URL_PREMIUM
+    environment:
+      name: ${{ matrix.variant }}
+      url: ${{ vars[matrix.url] }}
+    steps:
+      - name: Disparar en Render el despliegue del commit verificado
+        env:
+          HOOK: ${{ secrets[matrix.hook] }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "::error::Falta el secreto ${{ matrix.hook }}"; exit 1; fi
+          # El hook ya incluye "?key=..."; por eso "ref" se añade con & y no con ?.
+          case "$HOOK" in *\?*) SEP='&' ;; *) SEP='?' ;; esac
+          curl -fsS -X POST "${HOOK}${SEP}ref=${GITHUB_SHA}" -o /dev/null
+          echo "Despliegue solicitado para el commit ${GITHUB_SHA}"
+
+      - name: Verificar que la variante responde con el commit desplegado
+        env:
+          URL: ${{ vars[matrix.url] }}
+        run: |
+          if [ -z "$URL" ]; then echo "::error::Falta la variable ${{ matrix.url }}"; exit 1; fi
+          for i in $(seq 1 45); do
+            BODY=$(curl -fsS --max-time 20 "$URL/api/health" || true)
+            echo "Intento $i: ${BODY:-sin respuesta todavía}"
+            if echo "$BODY" | grep -q "$GITHUB_SHA"; then
+              echo "### ✅ ${{ matrix.variant }} desplegada en $URL (commit ${GITHUB_SHA:0:7})" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::La variante ${{ matrix.variant }} no se actualizó a tiempo"
+          exit 1
