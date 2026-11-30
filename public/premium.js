@@ -7,22 +7,36 @@
   function renderDiscountField() {
     if (!has('descuentos') || document.getElementById('discount-code')) return;
     document.getElementById('extra-sale-fields').innerHTML =
-      '<input id="discount-code" name="discountCode" placeholder="Código de descuento (BIENVENIDA10)">';
+      '<label class="field"><span>Código de descuento</span>'
+      + '<input id="discount-code" name="discountCode" placeholder="BIENVENIDA10" autocomplete="off"></label>';
   }
 
   async function renderReports() {
     if (!has('reportes')) return;
     const r = await api('/api/reports/summary');
-    const top = r.topProducts.map((p) => `<li>${esc(p.name)}: ${esc(p.quantity)} u.</li>`).join('') || '<li class="muted">Sin ventas</li>';
-    const exportLink = has('exportacion')
-      ? '<p><button id="export-btn" type="button">Exportar ventas a CSV</button></p>'
+    const max = Math.max(1, ...r.topProducts.map((p) => p.quantity));
+    const bars = r.topProducts.map((p) => `
+        <li title="${esc(p.name)}: ${esc(p.quantity)} unidades">
+          <span>${esc(p.name)}</span>
+          <span><span class="bar" style="width:${(p.quantity / max) * 100}%"></span></span>
+          <span class="bar-value">${esc(p.quantity)}</span>
+        </li>`).join('') || '<li class="empty">Todavía no hay ventas para analizar.</li>';
+    const exportButton = has('exportacion')
+      ? '<button id="export-btn" type="button" class="secondary">Exportar ventas a CSV</button>'
       : '';
     container.innerHTML = `
-      <section>
-        <h2>Reportes estadísticos</h2>
-        <p>Ventas: <b>${r.totalSales}</b> · Ingresos: <b>${money(r.revenue)}</b> · Ticket promedio: <b>${money(r.averageTicket)}</b></p>
-        <p>Productos más vendidos:</p><ul>${top}</ul>
-        ${exportLink}
+      <section class="panel reports" aria-labelledby="reports-title">
+        <div class="panel-head">
+          <h2 id="reports-title">Reportes estadísticos</h2>
+          ${exportButton}
+        </div>
+        <div class="kpis">
+          <div class="kpi"><span class="kpi-label">Ventas</span><span class="kpi-value">${r.totalSales}</span></div>
+          <div class="kpi"><span class="kpi-label">Ingresos</span><span class="kpi-value">${money(r.revenue)}</span></div>
+          <div class="kpi"><span class="kpi-label">Ticket promedio</span><span class="kpi-value">${money(r.averageTicket)}</span></div>
+        </div>
+        <h3>Productos más vendidos (unidades)</h3>
+        <ul class="bars">${bars}</ul>
       </section>`;
 
     const btn = document.getElementById('export-btn');
