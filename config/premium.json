@@ -8,6 +8,6 @@
     "ventas": true,
     "reportes": true,
     "descuentos": true,
-    "exportacion": false
+    "exportacion": true
   }
 }

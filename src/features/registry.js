@@ -7,4 +7,5 @@ module.exports = {
   ventas: require('../modules/sales'),
   reportes: require('../modules/reports'),
   descuentos: require('../modules/discounts'),
+  exportacion: require('../modules/export'),
 };
