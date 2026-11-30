@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: ventas-basica
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm ci && npm run validate:config
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: VARIANT
+        value: basica
+      - key: NODE_VERSION
+        value: "22"
+
+  - type: web
+    name: ventas-premium
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm ci && npm run validate:config
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: VARIANT
+        value: premium
+      - key: NODE_VERSION
+        value: "22"
