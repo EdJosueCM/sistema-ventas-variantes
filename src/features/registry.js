@@ -5,4 +5,5 @@ module.exports = {
   productos: require('../modules/products'),
   clientes: require('../modules/customers'),
   ventas: require('../modules/sales'),
+  reportes: require('../modules/reports'),
 };
