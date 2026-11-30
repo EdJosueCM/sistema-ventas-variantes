@@ -14,7 +14,9 @@ function createApp(config = loadConfig('basica', {})) {
   app.use(express.json());
   app.use(express.static(path.join(__dirname, '..', 'public')));
 
-  app.get('/api/health', (req, res) => res.json({ status: 'ok', variant: config.variant }));
+  app.get('/api/health', (req, res) =>
+    res.json({ status: 'ok', variant: config.variant, commit: process.env.RENDER_GIT_COMMIT || null }),
+  );
 
   app.get('/api/config', (req, res) => {
     const enabled = Object.keys(config.features).filter((name) => config.features[name]);
